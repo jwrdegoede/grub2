@@ -792,6 +792,14 @@ module = {
 };
 
 module = {
+  name = setup_var;
+
+  common = commands/efi/setup_var.c;
+
+  enable = efi;
+};
+
+module = {
   name = lsefisystab;
 
   common = commands/efi/lsefisystab.c;
