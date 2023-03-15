@@ -202,9 +202,9 @@ grub_cmd_setup_var (grub_command_t cmd,
         }
 
         if(! status && (
-                (!isModeCV && name_size == INSYDE_SETUP_VAR_NSIZE && 0 == grub_memcmp(name, INSYDE_SETUP_VAR, name_size)) ||
-                (isMode2 && name_size == INSYDE_CUSTOM_VAR_NSIZE && 0 == grub_memcmp(name, INSYDE_CUSTOM_VAR, name_size)) ||
-                (isModeCV && name_size == custom_varname_size && 0 == grub_memcmp(name, custom_varname, name_size))
+                (!isModeCV && name_size >= INSYDE_SETUP_VAR_NSIZE && 0 == grub_memcmp(name, INSYDE_SETUP_VAR, INSYDE_SETUP_VAR_NSIZE)) ||
+                (isMode2 && name_size >= INSYDE_CUSTOM_VAR_NSIZE && 0 == grub_memcmp(name, INSYDE_CUSTOM_VAR, INSYDE_CUSTOM_VAR_NSIZE)) ||
+                (isModeCV && name_size >= custom_varname_size && 0 == grub_memcmp(name, custom_varname, custom_varname_size))
                 ))
         {
             grub_printf("var name: ");
