@@ -610,8 +610,9 @@ run_menu (grub_menu_t menu, int nested, int *auto_boot, int *notify_boot)
 {
   grub_uint64_t saved_time;
   int default_entry, current_entry;
-  int timeout;
+  int timeout, initial_timeout;
   enum timeout_style timeout_style;
+  int reset_timeout_on_key = !!grub_env_get ("reset_timeout_on_key");
 
   *notify_boot = 1;
 
@@ -702,6 +703,7 @@ run_menu (grub_menu_t menu, int nested, int *auto_boot, int *notify_boot)
   saved_time = grub_get_time_ms ();
 
   timeout = grub_menu_get_timeout ();
+  initial_timeout = timeout;
 
   if (timeout > 0)
     menu_print_timeout (timeout);
@@ -726,9 +728,9 @@ run_menu (grub_menu_t menu, int nested, int *auto_boot, int *notify_boot)
       if (timeout == 0)
 	{
 	  grub_env_unset ("timeout");
-          *auto_boot = 1;
 	  menu_fini ();
-	  return default_entry;
+	  *auto_boot = current_entry == default_entry;
+	  return reset_timeout_on_key ? current_entry : default_entry;
 	}
 
       c = grub_getkey_noblock ();
@@ -738,9 +740,17 @@ run_menu (grub_menu_t menu, int nested, int *auto_boot, int *notify_boot)
 	{
 	  if (timeout >= 0)
 	    {
-	      grub_env_unset ("timeout");
-	      grub_env_unset ("fallback");
-	      clear_timeout ();
+	      if (reset_timeout_on_key)
+		{
+		  grub_menu_set_timeout (initial_timeout);
+		  menu_print_timeout (initial_timeout);
+		}
+	      else
+		{
+		  grub_env_unset ("timeout");
+		  grub_env_unset ("fallback");
+		  clear_timeout ();
+		}
 	    }
 
 	  switch (c)
